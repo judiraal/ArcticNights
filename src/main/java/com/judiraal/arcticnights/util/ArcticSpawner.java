@@ -89,9 +89,10 @@ public class ArcticSpawner {
                 return 0.0F;
             }
             float factor = SpawnEcology.undeadFactor(biome, temp, dryTemperature, caveFactor, rainCooling);
+            // Mob-cap accounting can still see mobs during unload. A level read would renew their chunk ticket.
             return SpawnEcology.undeadSurfaceWeatherFactor(
                     factor,
-                    isSnowOrIceSurface(level.getBlockState(pos.below())),
+                    isSnowOrIceSurface(LoadedHeightmapLookup.blockStateNoWait(level, pos.below())),
                     isActivelySnowing(biome, weatherState, temp)
             );
         } else if (entityType.is(SpawnEcology.REQUIRE_AUTUMN_OR_DEEP)) {

@@ -11,6 +11,15 @@ public final class SpawnEcologyFixture {
     }
 
     public static void run() {
+        FixtureSupport.check(SpawnEcology.undeadSurfaceWeatherFactor(1F, true, false) == 1F,
+                "snow and ice should retain the base undead weight");
+        FixtureSupport.check(SpawnEcology.undeadSurfaceWeatherFactor(1F, false, false) == 0.2F,
+                "bare or unavailable ground should use the reduced undead weight");
+        FixtureSupport.check(SpawnEcology.undeadSurfaceWeatherFactor(1F, false, true) == 0.4F,
+                "active snowfall should still apply without a snowy surface");
+        FixtureSupport.check(SpawnEcology.undeadSurfaceWeatherFactor(0F, true, true) == 0F,
+                "snow and ice must not re-enable a rejected spawn");
+
         FixtureSupport.check(
                 SpawnEcology.UPPER_CAVE_REQUIRE_COLD.location().toString().equals("arcticnights:upper_cave_require_cold"),
                 "upper-cave cold requirement should use the documented entity tag"
