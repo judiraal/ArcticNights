@@ -49,6 +49,63 @@ base {
     archivesName = "$mod_id-$minecraft_version"
 }
 
+def notices = ['LICENSE', 'COPYING', 'NOTICE']
+def sourceDirectoryName = "${base.archivesName.get()}-${project.version}"
+
+tasks.named('jar', Jar) {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    from(notices) { into 'META-INF' }
+}
+
+def sourceArchive = tasks.register('sourceArchive', Zip) {
+    group = 'build'
+    description = 'Packages the standalone sources, tests, licenses and Gradle wrapper.'
+    archiveClassifier = 'source'
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+    into(sourceDirectoryName) {
+        from(notices)
+        from('README.md', 'CHANGELOG.md', 'build.gradle', 'settings.gradle', 'gradle.properties', 'gradlew.bat')
+        from('gradlew') {
+            filePermissions { unix('rwxr-xr-x') }
+        }
+        from(projectDir) {
+            include 'gradle/wrapper/gradle-wrapper.jar', 'gradle/wrapper/gradle-wrapper.properties'
+            include 'src/main/**', 'src/test/**', 'src/generated/resources/**'
+            exclude '**/.cache/**', '**/.DS_Store'
+        }
+    }
+}
+
+tasks.named('assemble') {
+    dependsOn sourceArchive
+}
+
+tasks.register('verifyDistribution') {
+    group = 'verification'
+    description = 'Checks the license files in both release archives against the originals.'
+    def binary = tasks.named('jar', Jar).flatMap { it.archiveFile }
+    def sources = sourceArchive.flatMap { it.archiveFile }
+    inputs.files(binary, sources)
+    def originals = notices.collect { file(it) }
+    inputs.files(originals)
+    doLast {
+        def verify = { archive, prefix ->
+            new java.util.zip.ZipFile(archive.get().asFile).withCloseable { zip ->
+                originals.each { original ->
+                    def entry = zip.getEntry(prefix + original.name)
+                    if (!entry || !Arrays.equals(original.bytes, zip.getInputStream(entry).bytes)) {
+                        throw new GradleException("Missing or altered ${original.name} in ${zip.name}")
+                    }
+                }
+            }
+        }
+        verify(binary, 'META-INF/')
+        verify(sources, sourceDirectoryName + '/')
+    }
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
 minecraft.accessTransformers.file rootProject.file('src/main/resources/META-INF/accesstransformer.cfg')
 
@@ -109,7 +166,7 @@ tasks.register('runUnitFixtures', JavaExec) {
 }
 
 tasks.named('check') {
-    dependsOn tasks.named('runUnitFixtures')
+    dependsOn tasks.named('runUnitFixtures'), tasks.named('verifyDistribution')
 }
 
 tasks.withType(ProcessResources).configureEach {

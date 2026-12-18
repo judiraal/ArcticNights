@@ -3,3 +3,10 @@
 # are changed when only line endings change.
 src/generated/**/.cache/cache text eol=lf
 src/generated/**/*.json text eol=lf
+
+# Preserve the wrapper and license texts across checkouts.
+gradlew text eol=lf
+LICENSE text eol=lf
+COPYING text eol=lf
+NOTICE text eol=lf
+/.vscode export-ignore

@@ -1,0 +1,25 @@
+Arctic Nights
+Copyright (C) 2025-2026 Judiraal
+SPDX-License-Identifier: LGPL-3.0-or-later
+
+You may redistribute and modify Arctic Nights under the GNU Lesser General
+Public License as published by the Free Software Foundation, either version 3
+of the License, or (at your option) any later version.
+
+Arctic Nights is provided without any warranty, including the implied
+warranties of merchantability and fitness for a particular purpose.
+
+LICENSE contains the GNU Lesser General Public License, version 3.
+COPYING contains the GNU General Public License, version 3, which it incorporates.
+Both files accompany this notice in the source tree and in META-INF in the mod.
+
+Source code, build scripts and instructions
+https://github.com/judiraal/ArcticNights
+
+Use the release tag formed by prefixing the mod version with v (for example,
+v1.3.3). The mod version is recorded in META-INF/neoforge.mods.toml.
+See CHANGELOG.md in the matching source for dated changes.
+
+The Gradle wrapper in the source distribution is licensed separately under
+Apache-2.0. Its license is in gradle/wrapper/gradle-wrapper.jar at META-INF/LICENSE.
+Minecraft, NeoForge and other mods retain their respective licenses.
